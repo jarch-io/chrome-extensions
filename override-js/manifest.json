@@ -1,0 +1,14 @@
+{
+    "manifest_version": 3,
+    "name": "Local JS Overrider",
+    "version": "2.0",
+    "permissions": [
+        "declarativeNetRequest",
+        "declarativeNetRequestFeedback",
+        "storage"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "devtools_page": "devtools/devtools.html"
+}

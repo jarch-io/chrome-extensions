@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="header-bar">
+    <h2>JS Overrider</h2>
+    <div class="global-toggle-wrap">
+      <span id="global-status" class="global-status-text off">OFF</span>
+      <label class="toggle">
+        <input type="checkbox" id="global-toggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Server Status Bar -->
+  <div id="server-status" class="server-status"></div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="rules">Rules</button>
+    <button class="tab-btn" data-tab="server">Server</button>
+    <button class="tab-btn" data-tab="log">Intercept Log</button>
+  </div>
+
+  <!-- Rules Tab -->
+  <div id="tab-rules" class="tab-content active">
+    <div style="margin-bottom: 8px;">
+      <button id="btn-add" class="btn btn-primary">+ Add Rule</button>
+    </div>
+
+    <div id="rules-container">
+      <table class="rules-table">
+        <thead>
+          <tr>
+            <th style="width:40px">On</th>
+            <th>Name</th>
+            <th style="width:70px">Type</th>
+            <th>Match Pattern</th>
+            <th>Redirect To</th>
+            <th style="width:80px">Resources</th>
+            <th style="width:100px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rules-body"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state" style="display:none">
+        <p>No rules configured yet.</p>
+        <button id="btn-add-first" class="btn btn-primary">+ Add your first rule</button>
+      </div>
+    </div>
+
+    <!-- Add/Edit Form -->
+    <div id="rule-form" class="form-section" style="display:none">
+      <h3 id="form-title">Add Rule</h3>
+      <input type="hidden" id="form-rule-id">
+      <div class="form-row">
+        <label for="form-name">Name</label>
+        <input type="text" id="form-name" placeholder="e.g. Summary Override">
+      </div>
+      <div class="form-row">
+        <label for="form-match-type">Match Type</label>
+        <select id="form-match-type">
+          <option value="urlFilter">urlFilter (simple)</option>
+          <option value="regex">regex (RE2)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="form-pattern">Match Pattern</label>
+        <input type="text" id="form-pattern" placeholder="/path/to/file.js or regex">
+      </div>
+      <div class="form-row">
+        <label for="form-redirect">Redirect URL</label>
+        <input type="text" id="form-redirect" placeholder="http://localhost:8765/file.js">
+      </div>
+      <div class="form-row regex-sub-row" id="regex-sub-row">
+        <label for="form-regex-sub">Regex Substitution</label>
+        <input type="text" id="form-regex-sub" placeholder="http://localhost:8765/\\1.js (uses capture groups)">
+      </div>
+      <div class="form-row">
+        <label>Resource Types</label>
+        <div class="checkbox-group">
+          <label><input type="checkbox" value="script" checked> script</label>
+          <label><input type="checkbox" value="stylesheet"> stylesheet</label>
+          <label><input type="checkbox" value="xmlhttprequest"> xhr</label>
+          <label><input type="checkbox" value="image"> image</label>
+          <label><input type="checkbox" value="font"> font</label>
+          <label><input type="checkbox" value="media"> media</label>
+          <label><input type="checkbox" value="sub_frame"> sub_frame</label>
+          <label><input type="checkbox" value="main_frame"> main_frame</label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="btn-save" class="btn btn-primary">Save</button>
+        <button id="btn-test" class="btn">Test URL</button>
+        <button id="btn-cancel" class="btn">Cancel</button>
+      </div>
+      <div id="guide-box" class="guide-box">
+        <strong>Destination not reachable.</strong> You need a local server serving your files.<br>
+        Quick start with the bundled helper:<br>
+        <code id="guide-cmd">node server/serve.js 8765 /path/to/your/js/files</code><br>
+        <small>Click the command to copy it. Or use any HTTP server (Apache, nginx, etc).</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server Tab -->
+  <div id="tab-server" class="tab-content">
+    <div class="server-panel">
+      <div class="server-panel-status" id="srv-status-banner">
+        <span class="status-dot unknown"></span>
+        <span id="srv-status-text">Not configured</span>
+      </div>
+
+      <h3>Server Configuration</h3>
+      <div class="form-section">
+        <div class="form-row">
+          <label for="srv-serve-path">serve.js path</label>
+          <input type="text" id="srv-serve-path" placeholder="/full/path/to/extension/server/serve.js">
+        </div>
+        <div class="form-row">
+          <label for="srv-port">Port</label>
+          <input type="number" id="srv-port" value="8765" min="1" max="65535" style="width:100px; flex:none; padding:5px 8px; border:1px solid #ddd; border-radius:4px; font-size:12px;">
+        </div>
+        <div class="form-row">
+          <label for="srv-directory">Directory to serve</label>
+          <input type="text" id="srv-directory" placeholder="/var/www/your-project/assets/js">
+        </div>
+        <div class="form-actions">
+          <button id="srv-save-config" class="btn btn-primary">Save Config</button>
+          <button id="srv-test-connection" class="btn">Test Connection</button>
+        </div>
+      </div>
+
+      <h3>Start Server</h3>
+      <div class="server-guide">
+        <div class="server-guide-step">
+          <span class="step-number">1</span>
+          <div class="step-content">
+            <strong>Open a terminal</strong>
+            <p>Chrome extensions cannot start local processes for security reasons. You need to run the command manually in a terminal.</p>
+          </div>
+        </div>
+        <div class="server-guide-step">
+          <span class="step-number">2</span>
+          <div class="step-content">
+            <strong>Run this command</strong>
+            <p>Copy and paste in your terminal:</p>
+            <div class="server-command-box">
+              <code id="srv-command">node server/serve.js 8765 /path/to/your/files</code>
+              <button id="srv-copy-cmd" class="btn btn-sm" title="Copy command">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="server-guide-step">
+          <span class="step-number">3</span>
+          <div class="step-content">
+            <strong>Verify connection</strong>
+            <p>Click "Test Connection" above to confirm the server is running.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="server-info-box">
+        <strong>About the bundled server</strong>
+        <ul>
+          <li>Serves files with CORS headers enabled (required for overrides).</li>
+          <li>No caching — every request gets the latest file from disk.</li>
+          <li>Uses HTTP — no SSL certificate issues.</li>
+          <li>Path traversal protection built-in.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Tab -->
+  <div id="tab-log" class="tab-content">
+    <div class="log-controls">
+      <label><input type="checkbox" id="log-filter-tab" checked> Current tab only</label>
+      <button id="btn-refresh-log" class="btn btn-sm">Refresh</button>
+      <button id="btn-clear-log" class="btn btn-sm btn-danger">Clear</button>
+    </div>
+    <div class="log-container">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th style="width:80px">Time</th>
+            <th>Rule</th>
+            <th>Original URL</th>
+            <th>Redirect To</th>
+          </tr>
+        </thead>
+        <tbody id="log-body"></tbody>
+      </table>
+      <div id="log-empty" class="empty-state" style="display:none">
+        <p>No intercepted requests yet.</p>
+        <p><small>Note: Intercept tracking only works with unpacked extensions.</small></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
